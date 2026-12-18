@@ -3,24 +3,24 @@ import assert from 'node:assert/strict';
 import { parseScript } from './script.js';
 
 const SAMPLE = `@version 2026-09-26
-# Act 1, Scene 3: The Furnace
+# Act 1, Scene 3: The Kettle
 MOTHER: Dinner is ready.
-OLD MAN: Not now, I am fighting the furnace.
-(He kicks the furnace.)
+OLD MAN: Not now, I am fighting the kettle.
+(He kicks the kettle.)
 [SONG: A Man of Action]
 OLD MAN: A man of action never waits around.
 [SKIP TO END OF SONG]
 [END SONG]
 MOTHER: Very nice.
 
-# Act 1, Scene 4: The Leg Lamp
+# Act 1, Scene 4: The Lantern
 OLD MAN: It's here!
 `;
 
 test('parseScript reads the version and splits scenes by heading', () => {
   const s = parseScript(SAMPLE);
   assert.equal(s.version, '2026-09-26');
-  assert.deepEqual(s.scenes.map((x) => x.title), ['Act 1, Scene 3: The Furnace', 'Act 1, Scene 4: The Leg Lamp']);
+  assert.deepEqual(s.scenes.map((x) => x.title), ['Act 1, Scene 3: The Kettle', 'Act 1, Scene 4: The Lantern']);
 });
 
 test('parseScript reads speaker lines with speaker and text', () => {
@@ -32,7 +32,7 @@ test('parseScript reads speaker lines with speaker and text', () => {
 
 test('parseScript keeps a stage direction as its own item, never a line', () => {
   const items = parseScript(SAMPLE).scenes[0].items;
-  assert.deepEqual({ ...items[2], id: undefined }, { kind: 'direction', text: 'He kicks the furnace.', id: undefined });
+  assert.deepEqual({ ...items[2], id: undefined }, { kind: 'direction', text: 'He kicks the kettle.', id: undefined });
 });
 
 test('parseScript reads song start, skip and end markers', () => {
@@ -54,10 +54,10 @@ test('parseScript reports a line it cannot read, with its line number', () => {
 });
 
 test('a line whose text starts with "~" is sung', () => {
-  const s = parseScript('# S\nTHE OLD MAN: ~ THE WHEELS IN MY MIND\nTHE OLD MAN: Oh, Peter Pan.\n');
+  const s = parseScript('# S\nTHE OLD MAN: ~ THE GEARS IN MY HEAD\nTHE OLD MAN: Oh, my goodness.\n');
   const [a, b] = s.scenes[0].items;
   assert.equal(a.sung, true);
-  assert.equal(a.text, 'THE WHEELS IN MY MIND');
+  assert.equal(a.text, 'THE GEARS IN MY HEAD');
   assert.equal(b.sung, false);
 });
 
@@ -67,7 +67,7 @@ test('speaker names may hold "&" and digits', () => {
 });
 
 test('speaker names may hold commas ("MEN, WOMEN, & KIDS")', () => {
-  assert.equal(parseScript('# S\nMEN, WOMEN, & KIDS: ~ A MAJOR AWARD!\n').scenes[0].items[0].who, 'MEN, WOMEN, & KIDS');
+  assert.equal(parseScript('# S\nMEN, WOMEN, & KIDS: ~ A HAPPY TUNE!\n').scenes[0].items[0].who, 'MEN, WOMEN, & KIDS');
 });
 
 test('a [SKIPPED: ...] line is a summary of what a run may skip there', () => {

@@ -8,10 +8,10 @@ import { stripDirections, cleanText } from './core.js?v=20261101a';
 // Songs follow the "lead-in only" rule: after a song starts or after one of the actor's
 // spoken lines, the next SUNG_TO_PRACTICE of the actor's sung lines are practiced.
 // With { skipSongs: true } every sung line is skipped; spoken lines inside a song are dialogue and
-// stay (Thomas, 4 and 10 Oct 2026: the crowbar line, the dinner inside "What a Mother Does").
+// stay (Thomas, 4 and 10 Oct 2026: a line spoken before the singing, a dinner inside a song).
 const SUNG_TO_PRACTICE = 2;
 
-// "THE OLD MAN & MOTHER" counts as his; "THE OLD MANAGER" doesn't.
+// "THE COOK & MOTHER" counts as his; "THE COOKBOOK" doesn't.
 export const isMine = (item, me) => item.who.split(/\s*(?:&|,)\s*/).includes(me);
 
 // Songs skipped whole (with skipSongs, which the app now always sets), spoken lines too: he learns those in the song's own
@@ -112,7 +112,7 @@ export function linesOnly(items, me, left = new Set()) {
     } else if (after) {
       out.push({ kind: 'break', text: `after the song: ${after}` });
     } else if (last && last.sung) {
-      // "Kids" and "Ralphie & The Parkers" sing; "Mother" sings.
+      // "Kids" and "Kids & Friends" sing; "Mother" sings.
       const many = /[&,]/.test(last.who) || /S$/.test(last.who);
       out.push({ kind: 'break', text: isMine(last, me) ? 'after you sing' : `after ${nameCase(last.who)} ${many ? 'sing' : 'sings'}` });
     } else if (song && started) {
@@ -135,7 +135,7 @@ export function linesOnly(items, me, left = new Set()) {
 // The words to say: no in-line directions, no made-up-word braces.
 const plainLine = (text) => cleanText(stripDirections(text));
 
-// "THE OLD MAN" -> "The Old Man"; leaves ordinary words and two-letter capitals (TV, OK) alone.
+// "THE COOK" -> "The Cook"; leaves ordinary words and two-letter capitals (TV, OK) alone.
 export const nameCase = (s) => s.replace(/\b[A-Z][A-Z']{2,}\b/g, (w) => w[0] + w.slice(1).toLowerCase());
 
 // Sentences end at . ! or ? followed by a space; an ellipsis, an initial ("B.B.") and titles
@@ -198,7 +198,7 @@ export function pickLines(steps, picks, me, keep) {
 }
 
 // His lines with only stage directions between them are one stretch to say (Thomas, 24 Oct 2026:
-// three lines after "I think it was the furnace" each waited for a pause). The run listens for the
+// three lines after "I think it was the kettle" each waited for a pause). The run listens for the
 // whole stretch as one line, under the first line's id; the directions stay in it, in parentheses,
 // where the checker ignores them. Anything else between (a cue, a song marker, singing) splits it.
 export function joinMyRuns(steps, me) {

@@ -46,7 +46,7 @@ export function normalize(text) {
 // Made-up words in {braces} ("{goobly-degooking}") cannot be spelled by speech recognition, so
 // they are checked by sound instead: the heard words in their place must sound close. Each one
 // comes back in `madeUp` (written vs heard) so the actor can judge it himself; one that does not
-// sound close sets `checkMadeUp`. A false start ("how did you, how did you know that") counts as
+// sound close sets `checkMadeUp`. A false start ("where did you, where did you put that") counts as
 // right when the corrected attempt matches, and is marked restarted.
 export function compareLine(expected, heard) {
   const parts = splitMadeUp(expected).map((p) => (p.madeUp ? p : { word: canon(p.word) }));
@@ -255,7 +255,7 @@ export function promptText(line, level) {
 // Speech recognition restarts mid-line; join what earlier sessions heard with the current results.
 export function assembleTranscript(earlierSessions, currentResults) {
   // Not de-duplicated: a restart can make the phone hear a phrase twice, but he can also really say
-  // one twice ("You'll see - you'll see!"); compareLine forgives the repeat either way.
+  // one twice ("Go on - go on!"); compareLine forgives the repeat either way.
   return [...earlierSessions, ...currentResults.map((r) => r.text)]
     .map((s) => s.trim())
     .filter(Boolean)
@@ -294,7 +294,7 @@ export function lineEndHeard(expected, heard) {
   const got = normalize(heard);
   if (!want.length || !got.length || got.length < 0.6 * want.length) return false;
   const last = want[want.length - 1];
-  // A tag line repeats its last word ("A major award! A major award!"): wait for every repeat.
+  // A tag line repeats its last word ("A tiny spoon! A tiny spoon!"): wait for every repeat.
   const count = (words) => words.filter((w) => canon(w) === canon(last)).length;
   if (count(want) > 1 && count(got) < count(want)) return false;
   const tails = [got[got.length - 1], got.slice(-2).join('')];

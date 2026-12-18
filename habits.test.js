@@ -9,7 +9,7 @@ test('diffSpans pairs what the phone heard with the script words it stood in for
 });
 
 test('diffSpans reports a dropped word as a span with nothing heard', () => {
-  assert.deepEqual(diffSpans('Get away! Shoo! Shoo!', 'get away shoo'),
+  assert.deepEqual(diffSpans('Stay away! Shoo! Shoo!', 'stay away shoo'),
     [{ before: 'shoo', written: ['shoo'], heard: [], after: '' }]);
 });
 
@@ -32,7 +32,7 @@ test('learnable refuses swaps that change the meaning rather than the sound', ()
 
 test('learnable still learns genuine sound-alikes', () => {
   assert.equal(learnable(diffSpans('Stupid hillbillies.', 'stupid hail release')).length, 1);
-  assert.equal(learnable(diffSpans("{Bumpus}! Call 'em off! {Bumpus}!", 'Bumpus call him out of bumpus')).length, 1);
+  assert.equal(learnable(diffSpans("{Zorp}! Hold 'em off! {Zorp}!", 'Zorp hold him out of zorp')).length, 1);
 });
 
 test('learnable refuses long stretches, which are more likely a real misreading than a phone habit', () => {
@@ -61,8 +61,8 @@ test('applyHabits never covers a word he left out', () => {
 });
 
 test('applyHabits works in the middle of a line, anchored on both sides', () => {
-  const habits = [{ before: 'call', written: ['em', 'off'], heard: ['him', 'out', 'of'], after: 'bumpus' }];
-  const r = applyHabits("{Bumpus}! Call 'em off! {Bumpus}!", 'Bumpus call him out of bumpus', habits);
+  const habits = [{ before: 'hold', written: ['em', 'off'], heard: ['him', 'out', 'of'], after: 'zorp' }];
+  const r = applyHabits("{Zorp}! Hold 'em off! {Zorp}!", 'Zorp hold him out of zorp', habits);
   assert.equal(r.used, 1);
-  assert.equal(compareLine("{Bumpus}! Call 'em off! {Bumpus}!", r.text).match, true);
+  assert.equal(compareLine("{Zorp}! Hold 'em off! {Zorp}!", r.text).match, true);
 });
